@@ -380,69 +380,24 @@
     for(var i=0;i<els.length;i++){ els[i].textContent = tpl(els[i].getAttribute('data-tpl')); }
   }
 
-  /* ---------------- 音乐（WebAudio 合成八音盒《生日快乐》） ---------------- */
-  var NOTE = { G4:392.00, A4:440.00, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99 };
-  var MELODY = [
-    ['G4',.5],['G4',.5],['A4',1],['G4',1],['C5',1],['B4',2],
-    ['G4',.5],['G4',.5],['A4',1],['G4',1],['D5',1],['C5',2],
-    ['G4',.5],['G4',.5],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
-    ['F5',.5],['F5',.5],['E5',1],['C5',1],['D5',1],['C5',2]
-  ];
-  var BEAT = 0.46;
-  var audioCtx = null, masterGain = null;
-  var musicOn = true, musicPlaying = false, musicTimer = null, activeSources = [];
+  /* ---------------- 音乐（本地 mp3，循环播放） ---------------- */
+  var bgm = new Audio('nastelbom-happy-birthday-469282.mp3');
+  bgm.loop = true;
+  bgm.preload = 'auto';
+  var musicOn = true, musicPlaying = false;
   var musicBtn = $('musicBtn');
 
-  function ensureAudio(){
-    if(audioCtx) return true;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return false;
-    try{
-      audioCtx = new AC();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.5;
-      masterGain.connect(audioCtx.destination);
-    }catch(e){ audioCtx = null; return false; }
-    return true;
-  }
-  function playNote(freq, time, dur){
-    var o1 = audioCtx.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
-    var o2 = audioCtx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = freq * 2;
-    var g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.0001, time);
-    g.gain.exponentialRampToValueAtTime(0.2, time + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, time + dur * 0.96);
-    var g2 = audioCtx.createGain(); g2.gain.value = 0.22;
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(masterGain);
-    o1.start(time); o2.start(time); o1.stop(time + dur); o2.stop(time + dur);
-    activeSources.push(o1, o2);
-  }
-  function scheduleMusic(){
-    if(!musicOn || !audioCtx) return;
-    var t = audioCtx.currentTime + 0.08, t0 = t;
-    for(var i=0;i<MELODY.length;i++){
-      var n = MELODY[i][0], b = MELODY[i][1];
-      if(NOTE[n]) playNote(NOTE[n], t, b * BEAT);
-      t += b * BEAT;
-    }
-    var total = (t - t0 + 1.0) * 1000;
-    musicTimer = setTimeout(function(){ if(musicOn) scheduleMusic(); }, total);
-  }
   function startMusic(){
-    if(!ensureAudio()) return;
-    if(audioCtx.state === 'suspended'){ try{ audioCtx.resume(); }catch(e){} }
-    if(musicPlaying) return;
-    musicPlaying = true;
     musicOn = true;
     musicBtn.classList.add('on'); musicBtn.classList.remove('off');
-    scheduleMusic();
+    musicPlaying = true;
+    var p = bgm.play();
+    if(p && p.catch){ p.catch(function(){}); }
   }
   function stopMusic(){
     musicOn = false;
     musicPlaying = false;
-    clearTimeout(musicTimer); musicTimer = null;
-    for(var i=0;i<activeSources.length;i++){ try{ activeSources[i].stop(); }catch(e){} }
-    activeSources = [];
+    bgm.pause();
     musicBtn.classList.remove('on'); musicBtn.classList.add('off');
   }
   musicBtn.addEventListener('click', function(){
@@ -610,7 +565,6 @@
     if(pwInput.value !== CONFIG.password){ showHint('爱心密码不对哦～', pwInput); return; }
     name = nm;
     applyName();
-    ensureAudio();
     musicBtn.classList.add('show');
     if(musicOn) startMusic(); else stopMusic();
     showStage('intro');
