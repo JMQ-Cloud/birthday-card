@@ -7,6 +7,8 @@
 <meta name="description" content="一份粉色的生日祝福">
 <title>生日快乐 🎂</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<link rel="preload" as="image" href="images/bg-1.webp">
+<link rel="preload" as="image" href="images/bg-2.webp">
 <style>
   :root{
     --pink-1:#ffd9e2;
@@ -30,15 +32,15 @@
   /* ---------- 各页背景（图片均为裁剪/拼接铺满，不拉伸不变形） ---------- */
   /* 第 1~7 页：封面、点阵字、倒计时、蛋糕 */
   #stage-cover, #stage-intro, #stage-cake{
-    background:#d98a57 url("images/bg-1-portrait.png") center center / cover no-repeat;
+    background:#d98a57 url("images/bg-1.webp") center center / cover no-repeat;
   }
   /* 第 8~12 页：四张祝福卡 + 信 */
   #stage-wishes, #stage-letter{
-    background:#f0b6c2 url("images/bg-2.jpg") center center / cover no-repeat;
+    background:#f0b6c2 url("images/bg-2.webp") center center / cover no-repeat;
   }
   /* 第 14 页：结尾烟花 */
   #stage-finale{
-    background:#2a1f25 url("images/bg-finale.jpg") center 45% / cover no-repeat;
+    background:#2a1f25 url("images/bg-finale.webp") center 45% / cover no-repeat;
   }
   @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
 
@@ -187,6 +189,7 @@
 </style>
 </head>
 <body>
+<audio id="bgm" src="music.mp3" loop preload="auto" playsinline style="display:none"></audio>
 
 <!-- ======== 封面 ======== -->
 <section class="stage active" id="stage-cover">
@@ -270,7 +273,7 @@
     <!-- 卡片 1：烛光与星辰 -->
     <div class="wish-card">
       <h2 class="script-txt">Happy Birthday</h2>
-      <div class="art"><img src="images/wish-1.jpg" alt="" style="object-position:center"></div>
+      <div class="art"><img src="images/wish-1.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
       <div class="wish-lines">
         <p>蛋糕上的烛光，是岁月赠你的星辰</p>
         <p>许下的愿望，皆会一一实现</p>
@@ -282,7 +285,7 @@
     <!-- 卡片 2：气球 -->
     <div class="wish-card">
       <div class="wish-big">愿<br>你</div>
-      <div class="art"><img src="images/wish-2.jpg" alt="" style="object-position:center"></div>
+      <div class="art"><img src="images/wish-2.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
       <div class="wish-lines">
         <p>心之所向，皆有所成</p>
       </div>
@@ -292,7 +295,7 @@
     <div class="wish-card">
       <h2 class="script-txt">Happy Birthday</h2>
       <p class="wish-sub">所遇皆欢喜，所求皆如愿</p>
-      <div class="art"><img src="images/wish-3.jpg" alt="" style="object-position:50% 30%"></div>
+      <div class="art"><img src="images/wish-3.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
       <div class="wish-lines">
         <p data-tpl="许个愿吧，{name}！"></p>
       </div>
@@ -301,7 +304,7 @@
     <!-- 卡片 4：猫咪蛋糕 -->
     <div class="wish-card">
       <h2 class="script-txt">Happy Birthday</h2>
-      <div class="art"><img src="images/wish-4.jpg" alt="" style="object-position:50% 45%"></div>
+      <div class="art"><img src="images/wish-4.webp" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
       <div class="wish-lines">
         <p>愿你被温柔环绕，美梦都成真</p>
         <p>快乐不重样，永远闪闪发光</p>
@@ -381,7 +384,7 @@
   }
 
   /* ---------------- 音乐（本地 mp3，循环播放） ---------------- */
-  var bgm = new Audio('nastelbom-happy-birthday-469282.mp3');
+  var bgm = $('bgm');
   bgm.loop = true;
   bgm.preload = 'auto';
   var musicOn = true, musicPlaying = false;
@@ -723,6 +726,14 @@
   window.addEventListener('resize', function(){
     if(current === 'intro' && lastDots && dots.length){ buildDots(lastDots.text, lastDots.scale); startDotLoop(); }
     if(current === 'finale'){ fwResize(); }
+  });
+
+  /* ---------------- 空闲时预加载后续图片（封面停留期间就绪） ---------------- */
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      var rest = ['images/wish-1.webp','images/wish-2.webp','images/wish-3.webp','images/wish-4.webp','images/bg-finale.webp'];
+      for(var i=0;i<rest.length;i++){ var im = new Image(); im.src = rest[i]; }
+    }, 600);
   });
 
   /* ---------------- 调试直达（index.html?stage=cake 等） ---------------- */
