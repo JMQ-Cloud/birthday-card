@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7b3c2">
+<title>生日贺卡 · 制作入口</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; min-height:100%; }
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:#5b3a46;
+    background:linear-gradient(170deg,#ffd9e2 0%, #f9b5c6 45%, #f39ab1 100%) fixed;
+    -webkit-text-size-adjust:100%;
+  }
+  .page{ max-width:480px; margin:0 auto; padding:26px 16px 40px; }
+  header{ text-align:center; color:#fff; margin:6px 0 18px; }
+  header h1{ margin:0; font-size:26px; font-weight:500; letter-spacing:.32em; text-indent:.32em; text-shadow:0 2px 12px rgba(200,80,110,.3); }
+  header p{ margin:10px 0 0; font-size:13px; letter-spacing:.08em; opacity:.95; }
+  .panel{
+    background:rgba(255,255,255,.86); border-radius:18px; padding:20px 18px 18px;
+    box-shadow:0 14px 38px rgba(170,60,90,.25); margin-bottom:18px;
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  }
+  label{ display:block; font-size:14px; font-weight:600; margin:0 0 14px; color:#7a4254; }
+  label:last-of-type{ margin-bottom:8px; }
+  label small{ font-weight:400; color:#a27484; font-size:12px; margin-left:4px; }
+  input[type=text], input[type=password], textarea{
+    display:block; width:100%; margin-top:7px; padding:11px 12px; border:1px solid #f3c3d0;
+    border-radius:10px; background:#fff; color:#5b3a46; font-size:15px; font-family:inherit;
+    outline:none; transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  input:focus, textarea:focus{ border-color:#ee8fab; box-shadow:0 0 0 3px rgba(238,143,171,.18); }
+  textarea{ resize:vertical; min-height:210px; line-height:1.8; }
+  .counter{ text-align:right; font-size:12px; color:#b48a98; margin:4px 2px 6px; }
+  .btn{
+    display:block; width:100%; border:none; border-radius:999px; cursor:pointer;
+    font-family:inherit; font-size:16px; letter-spacing:.12em; padding:14px 16px; text-align:center;
+    text-decoration:none; transition:transform .15s ease, opacity .2s ease;
+  }
+  .btn:active{ transform:scale(.97); }
+  .btn-primary{ background:#ee7f9f; color:#fff; box-shadow:0 10px 22px rgba(220,100,135,.35); margin-top:6px; }
+  .btn-light{ background:#fff; color:#e2668b; border:1px solid #f3c3d0; box-shadow:0 6px 16px rgba(200,90,120,.14); }
+  .hint{ min-height:18px; margin:10px 2px 0; font-size:13px; color:#e0668c; }
+  .result h2{ margin:0 0 14px; font-size:17px; text-align:center; color:#d95c83; letter-spacing:.12em; }
+  .poster-wrap{ text-align:center; margin-bottom:14px; }
+  #posterImg{ width:min(86vw,360px); border-radius:12px; box-shadow:0 10px 26px rgba(170,60,90,.25); display:inline-block; }
+  .link-row{ display:flex; gap:8px; margin-bottom:12px; }
+  .link-row input{ flex:1; min-width:0; margin-top:0; font-size:13px; padding:10px 10px; background:#fff8fa; }
+  .link-row button{
+    flex:0 0 auto; border:none; border-radius:10px; padding:0 16px; background:#ee7f9f; color:#fff;
+    font-family:inherit; font-size:14px; cursor:pointer;
+  }
+  .link-row button:active{ transform:scale(.96); }
+  .btn-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn-row .btn{ font-size:14px; padding:12px 8px; letter-spacing:.04em; }
+  .btn-row .btn-full{ grid-column:1 / -1; }
+  .tips{ margin:14px 0 0; padding:0 0 0 18px; font-size:12.5px; line-height:1.9; color:#96697a; }
+  footer{ text-align:center; color:rgba(255,255,255,.92); font-size:12px; letter-spacing:.18em; margin-top:6px; }
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>生日贺卡</h1>
+    <p>填写名字和祝福语，立即生成专属贺卡链接和二维码图片</p>
+  </header>
+
+  <section class="panel" id="formPanel">
+    <label>收件人名字 <small>必填，最多 8 个字</small>
+      <input id="inName" type="text" maxlength="8" autocomplete="off" placeholder="例如：月月">
+    </label>
+    <label>爱心密码 <small>对方进入封面时需要，默认 1314</small>
+      <input id="inPw" type="text" maxlength="8" autocomplete="off" placeholder="1314">
+    </label>
+    <label>落款 <small>显示在信的末尾，默认「爱你的闺蜜」</small>
+      <input id="inSign" type="text" maxlength="16" autocomplete="off" placeholder="爱你的闺蜜">
+    </label>
+    <label>祝福语 <small>信的内容，一行一句；第一行会自动生成「Hi，名字」</small>
+      <textarea id="inLetter" maxlength="220" spellcheck="false"></textarea>
+    </label>
+    <div class="counter"><span id="letterCount">0</span> / 220 字</div>
+    <button class="btn btn-primary" id="genBtn" type="button">立即生成链接和贺卡图片</button>
+    <p class="hint" id="formHint"></p>
+  </section>
+
+  <section class="panel result" id="resultPanel" hidden>
+    <h2>已生成 ✨</h2>
+    <div class="poster-wrap">
+      <img id="posterImg" alt="贺卡二维码图片">
+    </div>
+    <div class="link-row">
+      <input id="linkBox" type="text" readonly>
+      <button id="copyBtn" type="button">复制链接</button>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-light" id="downloadBtn" download="生日贺卡二维码.png">保存二维码图片</a>
+      <a class="btn btn-light" id="openBtn" target="_blank" rel="noopener">打开贺卡预览</a>
+      <button class="btn btn-light btn-full" id="editBtn" type="button">重新编辑</button>
+    </div>
+    <ul class="tips">
+      <li>把二维码图片或链接发给对方，对方扫码或点开即可查看祝福。</li>
+      <li>贺卡内容全部编码在链接里，链接长期有效，不依赖数据库。</li>
+      <li>生成后可以先点「打开贺卡预览」确认效果，再发给对方。</li>
+    </ul>
+  </section>
+
+  <footer>生日快乐 · 电子贺卡制作入口</footer>
+</div>
+
+<script src="qrcode.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  var DEFAULT_LETTER = [
+    '亲爱的闺蜜',
+    '生日快乐呀',
+    '从一起挤在沙发追剧到分享喜怒哀乐',
+    '这一路的陪伴超珍贵',
+    '你永远是我的底气和甜份来源',
+    '像马卡龙般治愈又可爱～ 愿你新岁里',
+    '被温柔环绕',
+    '美梦都成真',
+    '快乐不重样',
+    '永远做闪闪发光的自己',
+    '往后的日子',
+    '我们继续一起解锁更多美好呀～'
+  ].join('\n');
+
+  var $ = function(id){ return document.getElementById(id); };
+  var inName = $('inName'), inPw = $('inPw'), inSign = $('inSign'), inLetter = $('inLetter');
+  var letterCount = $('letterCount'), formHint = $('formHint');
+  var formPanel = $('formPanel'), resultPanel = $('resultPanel');
+  var posterImg = $('posterImg'), linkBox = $('linkBox');
+  var downloadBtn = $('downloadBtn'), openBtn = $('openBtn'), copyBtn = $('copyBtn');
+
+  inLetter.value = DEFAULT_LETTER;
+  inPw.placeholder = '1314';
+  inSign.placeholder = '爱你的闺蜜';
+
+  function updateCount(){
+    var v = inLetter.value;
+    letterCount.textContent = v.length;
+    if(v.length >= 220){ letterCount.style.color = '#e0668c'; }
+    else { letterCount.style.color = ''; }
+  }
+  inLetter.addEventListener('input', updateCount);
+  updateCount();
+
+  /* UTF-8 → base64url */
+  function b64url(str){
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for(var i=0;i<bytes.length;i++){ bin += String.fromCharCode(bytes[i]); }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* 生成二维码海报：800 x 1120 PNG */
+  function buildPoster(link, name, sign){
+    var qr = qrcode(0, link.length > 750 ? 'L' : 'M');
+    qr.addData(link);
+    qr.make();
+    var n = qr.getModuleCount();
+
+    var W = 800, H = 1120;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#ffd9e2');
+    bg.addColorStop(0.5, '#f9b5c6');
+    bg.addColorStop(1, '#f39ab1');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    ctx.beginPath(); ctx.arc(120, 90, 150, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(710, 420, 170, 0, Math.PI * 2); ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(190,80,110,.35)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    ctx.font = '500 64px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    ctx.fillText('生 日 快 乐', W / 2, 112);
+    ctx.font = '700 44px "Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive';
+    ctx.fillText('Happy Birthday', W / 2, 186);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    // 白色二维码卡片
+    var cardX = 70, cardY = 236, cardW = 660, cardH = 660;
+    ctx.save();
+    ctx.shadowColor = 'rgba(170,60,90,.28)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, cardX, cardY, cardW, cardH, 36);
+    ctx.fill();
+    ctx.restore();
+
+    // 画二维码（留白 quiet zone）
+    var area = 576;
+    var cell = Math.floor(area / n);
+    var size = cell * n;
+    var ox = cardX + (cardW - size) / 2;
+    var oy = cardY + (cardH - size) / 2;
+    ctx.fillStyle = '#3d2b33';
+    for(var r=0;r<n;r++){
+      for(var col=0;col<n;col++){
+        if(qr.isDark(r, col)) ctx.fillRect(ox + col * cell, oy + r * cell, cell, cell);
+      }
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 40px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    ctx.fillText('致 ' + name, W / 2, 958);
+    ctx.font = '400 27px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    ctx.fillText('长按识别二维码 · 查收专属生日祝福', W / 2, 1018);
+    ctx.font = '400 25px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.fillText(sign, W / 2, 1068);
+
+    return c.toDataURL('image/png');
+  }
+
+  function generate(){
+    formHint.textContent = '';
+    var name = inName.value.trim();
+    if(!name){ formHint.textContent = '请先填写收件人名字'; inName.focus(); return; }
+    var pw = inPw.value.trim() || '1314';
+    var signRaw = inSign.value.trim() || '爱你的闺蜜';
+    var lines = inLetter.value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+    if(!lines.length){ formHint.textContent = '请填写祝福语'; inLetter.focus(); return; }
+    var sign = '—— ' + signRaw;
+
+    var payload = { n: name, p: pw, s: sign, l: lines };
+    var link = new URL('index.html', location.href).href + '?d=' + b64url(JSON.stringify(payload));
+
+    if(typeof qrcode !== 'function' || link.length > 1500){
+      formHint.textContent = '祝福语有点长啦，精简一点再生成吧';
+      return;
+    }
+
+    try{
+      var poster = buildPoster(link, name, sign);
+      posterImg.src = poster;
+      downloadBtn.href = poster;
+      linkBox.value = link;
+      openBtn.href = link;
+      resultPanel.hidden = false;
+      formPanel.hidden = true;
+      window.scrollTo(0, 0);
+    }catch(err){
+      formHint.textContent = '生成失败：' + (err && err.message ? err.message : err);
+    }
+  }
+
+  $('genBtn').addEventListener('click', generate);
+  $('editBtn').addEventListener('click', function(){
+    resultPanel.hidden = true;
+    formPanel.hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var text = linkBox.value;
+    function done(){
+      copyBtn.textContent = '已复制 ✓';
+      setTimeout(function(){ copyBtn.textContent = '复制链接'; }, 1800);
+    }
+    function fallback(){
+      linkBox.focus(); linkBox.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ formHint.textContent = '请长按链接手动复制'; }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
