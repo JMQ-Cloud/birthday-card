@@ -393,6 +393,9 @@
         if(Object.prototype.toString.call(cardData.l) === '[object Array]' && cardData.l.length){
           CONFIG.letter = ['Hi，{name}'].concat(cardData.l.slice(0, 60).map(function(x){ return String(x); }));
         }
+        if(Object.prototype.toString.call(cardData.i) === '[object Array]'){
+          CONFIG.photos = cardData.i.slice(0, 4).map(function(x){ return String(x || ''); });
+        }
       }
     }
   }catch(e){}
@@ -411,6 +414,23 @@
     var els = document.querySelectorAll('[data-tpl]');
     for(var i=0;i<els.length;i++){ els[i].textContent = tpl(els[i].getAttribute('data-tpl')); }
   }
+
+  /* 制作入口上传的四张照片：依次替换第 8~11 页四个方框里的图片（为空则保留默认图） */
+  var DEFAULT_WISH_IMGS = ['images/wish-1.webp','images/wish-2.webp','images/wish-3.webp','images/wish-4.webp'];
+  function applyPhotos(){
+    if(!CONFIG.photos) return;
+    var imgs = document.querySelectorAll('.wish-card .art img');
+    for(var i=0;i<imgs.length && i<4;i++){
+      var u = CONFIG.photos[i];
+      if(!u) continue;
+      (function(img, idx){
+        img.loading = 'eager';
+        img.onerror = function(){ img.onerror = null; img.src = DEFAULT_WISH_IMGS[idx]; };
+        img.src = u;
+      })(imgs[i], i);
+    }
+  }
+  applyPhotos();
 
   /* ---------------- 音乐（本地 mp3，循环播放） ---------------- */
   var bgm = $('bgm');
@@ -761,6 +781,9 @@
   window.addEventListener('load', function(){
     setTimeout(function(){
       var rest = ['images/wish-1.webp','images/wish-2.webp','images/wish-3.webp','images/wish-4.webp','images/bg-finale.webp'];
+      if(CONFIG.photos){
+        for(var p=0;p<CONFIG.photos.length;p++){ if(CONFIG.photos[p]) rest.push(CONFIG.photos[p]); }
+      }
       for(var i=0;i<rest.length;i++){ var im = new Image(); im.src = rest[i]; }
     }, 600);
   });

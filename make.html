@@ -35,6 +35,15 @@
   input:focus, textarea:focus{ border-color:#ee8fab; box-shadow:0 0 0 3px rgba(238,143,171,.18); }
   textarea{ resize:vertical; min-height:210px; line-height:1.8; }
   .counter{ text-align:right; font-size:12px; color:#b48a98; margin:4px 2px 6px; }
+  .photo-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:2px 0 14px; }
+  @media (max-width:420px){ .photo-grid{ grid-template-columns:repeat(2,1fr); gap:10px; } }
+  .photo-slot{ position:relative; aspect-ratio:1/1; border-radius:12px; overflow:hidden; background:#fff; border:1px dashed #eea9bc; cursor:pointer; transition:border-color .2s ease; }
+  .photo-slot.has-photo{ border-style:solid; border-color:#ee7f9f; }
+  .slot-preview{ width:100%; height:100%; object-fit:cover; display:block; opacity:.45; }
+  .photo-slot.has-photo .slot-preview{ opacity:1; }
+  .slot-tip{ position:absolute; left:0; right:0; bottom:0; padding:18px 4px 6px; text-align:center; font-size:11px; color:#fff; background:linear-gradient(transparent, rgba(120,40,60,.68)); letter-spacing:.02em; }
+  .slot-label{ position:absolute; top:6px; left:6px; font-size:11px; color:#fff; background:rgba(210,100,130,.78); border-radius:999px; padding:2px 7px; }
+  .slot-del{ position:absolute; top:5px; right:5px; width:22px; height:22px; border-radius:50%; border:none; background:rgba(60,30,40,.62); color:#fff; font-size:14px; line-height:1; cursor:pointer; padding:0; z-index:2; }
   .btn{
     display:block; width:100%; border:none; border-radius:999px; cursor:pointer;
     font-family:inherit; font-size:16px; letter-spacing:.12em; padding:14px 16px; text-align:center;
@@ -79,6 +88,13 @@
     <label>落款 <small>显示在信的末尾，默认「爱你的闺蜜」</small>
       <input id="inSign" type="text" maxlength="16" autocomplete="off" placeholder="爱你的闺蜜">
     </label>
+    <label>四个方框的照片 <small>可选；依次替换贺卡第 8~11 页的四个方框，不传则用默认图</small></label>
+    <div class="photo-grid" id="photoGrid">
+      <div class="photo-slot" data-idx="0"><img class="slot-preview" alt=""><span class="slot-label">方框 1</span><span class="slot-tip">＋ 上传照片</span><button type="button" class="slot-del" hidden aria-label="移除照片">×</button><input type="file" accept="image/*" hidden></div>
+      <div class="photo-slot" data-idx="1"><img class="slot-preview" alt=""><span class="slot-label">方框 2</span><span class="slot-tip">＋ 上传照片</span><button type="button" class="slot-del" hidden aria-label="移除照片">×</button><input type="file" accept="image/*" hidden></div>
+      <div class="photo-slot" data-idx="2"><img class="slot-preview" alt=""><span class="slot-label">方框 3</span><span class="slot-tip">＋ 上传照片</span><button type="button" class="slot-del" hidden aria-label="移除照片">×</button><input type="file" accept="image/*" hidden></div>
+      <div class="photo-slot" data-idx="3"><img class="slot-preview" alt=""><span class="slot-label">方框 4</span><span class="slot-tip">＋ 上传照片</span><button type="button" class="slot-del" hidden aria-label="移除照片">×</button><input type="file" accept="image/*" hidden></div>
+    </div>
     <label>祝福语 <small>信的内容，一行一句；第一行会自动生成「Hi，名字」</small>
       <textarea id="inLetter" maxlength="220" spellcheck="false"></textarea>
     </label>
@@ -240,7 +256,79 @@
     return c.toDataURL('image/png');
   }
 
-  function generate(){
+  /* ---- 四个方框照片：选择 → 压缩成 560×560 正方形 → 上传到同域 /api/upload ---- */
+  var slotEls = [].slice.call(document.querySelectorAll('.photo-slot'));
+  var slotStates = [{blob:null},{blob:null},{blob:null},{blob:null}];
+  var DEFAULT_IMGS = ['images/wish-1.webp','images/wish-2.webp','images/wish-3.webp','images/wish-4.webp'];
+  var genBtn = $('genBtn');
+
+  function compressPhoto(file, ok, fail){
+    if(!/^image\//.test(file.type)){ fail('请选择图片文件'); return; }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var S = 560;
+        var c = document.createElement('canvas'); c.width = S; c.height = S;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, S, S);
+        var s = Math.min(img.naturalWidth, img.naturalHeight);
+        var sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2;
+        ctx.drawImage(img, sx, sy, s, s, 0, 0, S, S);
+        URL.revokeObjectURL(url);
+        c.toBlob(function(blob){
+          if(!blob){ fail('图片处理失败，请换一张试试'); return; }
+          ok(blob, c.toDataURL('image/jpeg', 0.7));
+        }, 'image/jpeg', 0.82);
+      }catch(err){ URL.revokeObjectURL(url); fail('图片处理失败：' + err.message); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); fail('无法读取这张图片，请换成 JPG / PNG 格式'); };
+    img.src = url;
+  }
+
+  slotEls.forEach(function(el, idx){
+    var input = el.querySelector('input[type=file]');
+    var preview = el.querySelector('.slot-preview');
+    var tip = el.querySelector('.slot-tip');
+    var del = el.querySelector('.slot-del');
+    preview.src = DEFAULT_IMGS[idx];
+    el.addEventListener('click', function(e){ if(e.target === del) return; input.click(); });
+    del.addEventListener('click', function(e){
+      e.stopPropagation();
+      slotStates[idx].blob = null;
+      el.classList.remove('has-photo');
+      preview.src = DEFAULT_IMGS[idx];
+      tip.textContent = '＋ 上传照片';
+      del.hidden = true;
+      input.value = '';
+    });
+    input.addEventListener('change', function(){
+      var file = input.files && input.files[0];
+      input.value = '';
+      if(!file) return;
+      formHint.textContent = '';
+      compressPhoto(file, function(blob, url){
+        slotStates[idx].blob = blob;
+        el.classList.add('has-photo');
+        preview.src = url;
+        tip.textContent = '已选择 · 点击更换';
+        del.hidden = false;
+      }, function(msg){ formHint.textContent = msg; });
+    });
+  });
+
+  async function uploadPhoto(blob, idx){
+    var fd = new FormData();
+    fd.append('file', blob, 'photo-' + (idx + 1) + '.jpg');
+    var res = await fetch('api/upload', { method: 'POST', body: fd });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    var data = await res.json();
+    if(!data || !data.url) throw new Error('返回数据异常');
+    return data.url;
+  }
+
+  async function generate(){
     formHint.textContent = '';
     var name = inName.value.trim();
     if(!name){ formHint.textContent = '请先填写收件人名字'; inName.focus(); return; }
@@ -250,10 +338,30 @@
     if(!lines.length){ formHint.textContent = '请填写祝福语'; inLetter.focus(); return; }
     var sign = '—— ' + signRaw;
 
+    // 有照片就先上传，拿到短链接再写进贺卡链接里
+    var photos = ['', '', '', ''];
+    var hasPhoto = slotStates.some(function(s){ return !!s.blob; });
+    if(hasPhoto){
+      genBtn.disabled = true;
+      formHint.textContent = '正在上传照片，请稍候…';
+      try{
+        for(var pi=0; pi<4; pi++){
+          if(slotStates[pi].blob){ photos[pi] = await uploadPhoto(slotStates[pi].blob, pi); }
+        }
+      }catch(err){
+        genBtn.disabled = false;
+        formHint.textContent = '照片上传失败（' + (err && err.message ? err.message : err) + '）。照片上传需要部署在腾讯云 EdgeOne Pages（含上传函数和存储）；GitHub Pages 等纯静态环境不支持上传。';
+        return;
+      }
+      genBtn.disabled = false;
+      formHint.textContent = '';
+    }
+
     var payload = { n: name, p: pw, s: sign, l: lines };
+    if(hasPhoto) payload.i = photos;
     var link = new URL('index.html', location.href).href + '?d=' + b64url(JSON.stringify(payload));
 
-    if(typeof qrcode !== 'function' || link.length > 1500){
+    if(typeof qrcode !== 'function' || link.length > 1600){
       formHint.textContent = '祝福语有点长啦，精简一点再生成吧';
       return;
     }
@@ -272,7 +380,7 @@
     }
   }
 
-  $('genBtn').addEventListener('click', generate);
+  genBtn.addEventListener('click', generate);
   $('editBtn').addEventListener('click', function(){
     resultPanel.hidden = true;
     formPanel.hidden = false;

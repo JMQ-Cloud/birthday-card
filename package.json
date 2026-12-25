@@ -1,0 +1,9 @@
+{
+  "name": "birthday-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "生日电子贺卡：贺卡页面 + 制作入口 + EdgeOne Pages 上传函数",
+  "dependencies": {
+    "@edgeone/pages-blob": "^0.0.21"
+  }
+}
